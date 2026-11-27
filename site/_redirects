@@ -1,0 +1,24 @@
+# Redirecciones 301 desde las URL antiguas de Wix (inventario tomado del sitio actual).
+# Formato: /ruta-antigua   /ruta-nueva   301
+
+# Páginas
+/como-funciona          /#como        301
+/pasos-importantes      /#como        301
+/honorarios-y-pagos     /#honorarios  301
+/recomendaciones        /blog/        301
+/abogados               /#equipo      301
+/contacto               /             301
+/consulta-gratis        /#quiz        301
+
+# Artículos del blog: ACTIVAR cada línea cuando el artículo nuevo esté publicado en /blog/
+/post/cuándo-deberías-contratar-a-un-abogado-para-la-reclamación-de-tu-seguro   /blog/cuando-contratar-abogado-reclamacion-seguro/   301
+/post/el-diablo-está-en-los-detalles                                            /blog/el-diablo-esta-en-los-detalles/                301
+/post/ojo-las-jugaditas-de-las-aseguradoras                                     /blog/jugaditas-de-las-aseguradoras/                 301
+/post/abusos-de-las-compañías-de-seguros-en-colombia-protege-tus-derechos       /blog/abusos-de-las-companias-de-seguros-en-colombia/ 301
+/post/cómo-pedir-información-ante-la-aseguradora-por-medio-de-derecho-de-petición /blog/derecho-de-peticion-a-la-aseguradora/        301
+/post/cómo-buscar-en-el-registro-único-de-seguros-rus                           /blog/como-buscar-en-el-registro-unico-de-seguros/   301
+/post/cómo-saber-si-me-dejaron-un-seguro-de-vida                                /blog/como-saber-si-me-dejaron-un-seguro-de-vida/    301
+/post/las-cinco-claves-para-una-reclamación-exitosa-de-tu-seguro                /blog/cinco-claves-reclamacion-exitosa/              301
+# Dos artículos de relleno de Wix:
+/post/escribe-en-tu-blog-desde-tu-sitio-web-o-móvil   /                301
+/post/diseña-un-blog-increible                        /#seguros        301
