@@ -13,7 +13,7 @@ Con --strict (publicación autónoma) solo publica si el borrador trae "publicar
 encabezado y no tiene avisos bloqueantes; si no, no escribe nada y sale con código 3.
 Solo usa la biblioteca estándar de Python.
 """
-import argparse, html, json, math, re, sys
+import argparse, datetime as dt_mod, html, json, math, re, sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -28,6 +28,7 @@ LANDINGS = {
     "seguro-de-vida": "Reclamaciones de seguro de vida",
     "danos": "Seguros de daños (hogar y bienes)",
 }
+TIPOS = {"guia", "normativa", "sentencia", "noticia"}
 SIGLAS_OK = {"RUS", "SOAT", "DIAN", "COP", "NIT", "IVA", "EPS", "ARL", "AFP", "FAQ", "PDF", "SMLMV", "UVT"}
 
 P = "margin:0;color:#2B2E4A;font-size:18px;line-height:1.7"
@@ -70,6 +71,7 @@ def parse_draft(path):
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["date"]):
         sys.exit("La fecha debe tener formato AAAA-MM-DD.")
     body = re.sub(r"<!--.*?-->", "", m.group(2), flags=re.S)  # los comentarios (p. ej. PARA REVISAR) no se publican ni se revisan como texto
+    body = re.sub(r"\A\s*# [^\n]*\n", "", body)  # el título ya es el H1 de la página
     return meta, body.strip()
 
 
@@ -216,6 +218,19 @@ def main():
     wa_href = wa_link(wa_text)
     body_html, plain, faq = render_body(md, wa_href)
     avisos = lint(meta, plain, faq)
+    tipo = meta.get("tipo", "guia").strip().lower()
+    if tipo not in TIPOS:
+        avisos.append((True, f"tipo '{tipo}' no válido (guia, normativa, sentencia o noticia)."))
+    elif tipo != "guia":
+        ext = re.findall(r"\]\(https?://([^/)\s]+)[^)\s]*\)", md)
+        if not any(h.lower().endswith(".gov.co") for h in ext):
+            avisos.append((True, f"Un artículo de tipo '{tipo}' debe enlazar al menos una fuente oficial (dominio .gov.co)."))
+        if tipo in ("sentencia", "noticia") and not meta.get("fuente_fecha"):
+            avisos.append((True, f"Un artículo de tipo '{tipo}' debe traer 'fuente_fecha: AAAA-MM-DD' (fecha de la sentencia o de la noticia)."))
+        if tipo == "noticia":
+            ff = meta.get("fuente_fecha", "")
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ff) and (dt_mod.date.fromisoformat(meta["date"]) - dt_mod.date.fromisoformat(ff)).days > 45:
+                avisos.append((True, "La noticia tiene más de 45 días: no es noticia vigente."))
     for bloqueante, w in avisos:
         print("BLOQUEANTE:" if bloqueante else "AVISO:", w)
     if a.strict:
