@@ -69,7 +69,8 @@ def parse_draft(path):
         sys.exit("El slug debe ir en minúsculas, con guiones y sin tildes ni espacios.")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["date"]):
         sys.exit("La fecha debe tener formato AAAA-MM-DD.")
-    return meta, m.group(2).strip()
+    body = re.sub(r"<!--.*?-->", "", m.group(2), flags=re.S)  # los comentarios (p. ej. PARA REVISAR) no se publican ni se revisan como texto
+    return meta, body.strip()
 
 
 def inline(s, wa_default):
